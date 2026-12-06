@@ -15,6 +15,10 @@ enum LeadStage: string
     case Won = 'won';
     case Lost = 'lost';
     case Paused = 'paused';
+    /** Stopped answering after several follow-ups. */
+    case Ghosted = 'ghosted';
+    /** Removed from the pipeline: duplicate, spam or not a real prospect. */
+    case Excluded = 'excluded';
 
     public function defaultProbability(): int
     {
@@ -27,12 +31,24 @@ enum LeadStage: string
             self::Negotiation => 65,
             self::VerbalCommit => 85,
             self::Won => 100,
-            self::Lost, self::Paused => 0,
+            self::Lost, self::Paused, self::Ghosted, self::Excluded => 0,
         };
     }
 
     public function isClosed(): bool
     {
-        return in_array($this, [self::Won, self::Lost], true);
+        return in_array($this, [self::Won, self::Lost, self::Excluded], true);
+    }
+
+    /** Still being worked, as the sheet's "Open / Active Leads": not won, lost, paused, ghosted or excluded. */
+    public function isOpen(): bool
+    {
+        return ! $this->isClosed() && ! in_array($this, [self::Paused, self::Ghosted], true);
+    }
+
+    /** @return list<string> */
+    public static function openValues(): array
+    {
+        return array_values(array_map(fn (self $s) => $s->value, array_filter(self::cases(), fn (self $s) => $s->isOpen())));
     }
 }

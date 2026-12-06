@@ -17,8 +17,9 @@ Business code lives in `modules/<Name>` (namespace `Modules\<Name>`), one folder
 | Module | Owns |
 | --- | --- |
 | Identity | companies, memberships and roles, token auth, `unipal:user` command |
-| Crm | leads, activities, pipeline, the public contact-form endpoint |
+| Crm | leads, activity log, clients (Client Master), pipeline dashboard, the public contact-form endpoint, `unipal:import-sheet` |
 | Projects | projects and the task board |
+| Apps | builds of the internal app (APK, ...), signed download links for the hub, `unipal:release` |
 
 Planned modules, one per hub section: Files, Archive, FollowUps, Employees, Payroll, Services
 (paid/free services and subscriptions), Partnerships.
@@ -44,6 +45,9 @@ A module adds the relations it needs to `Company` with `Company::resolveRelation
 
 - `composer install && cp .env.example .env && php artisan key:generate && touch database/database.sqlite && php artisan migrate`
 - `php artisan unipal:user you@unipal.group --role=owner` creates a user. Without `--company` the role is in `group`.
+- `php artisan unipal:import-sheet sheet.xlsx --company=tax --owner="Sanad,سند=sanad@unipal.group" --dry-run` imports the
+  BD pipeline sheet. It matches rows on the sheet's IDs, so it can run again to update; drop `--dry-run` to save.
+- `php artisan unipal:release android app-release.apk --app-version=1.0.0 --build=1` publishes a build for the hub's download button.
 - `php artisan test` runs the tests. They use sqlite in memory; CI runs them on PostgreSQL 16.
 - `vendor/bin/pint` formats the code; CI runs `pint --test`.
 

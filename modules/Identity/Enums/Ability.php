@@ -10,4 +10,6 @@ enum Ability: string
     case ProjectsView = 'projects.view';
     case ProjectsManage = 'projects.manage';
     case MembersManage = 'members.manage';
+    /** Publish builds of the internal app. Checked in the group company. */
+    case AppsPublish = 'apps.publish';
 }

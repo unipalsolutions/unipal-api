@@ -5,6 +5,7 @@ namespace Modules\Crm\Enums;
 enum ActivityType: string
 {
     case Call = 'call';
+    case WhatsApp = 'whatsapp';
     case Email = 'email';
     case Meeting = 'meeting';
     case Proposal = 'proposal';

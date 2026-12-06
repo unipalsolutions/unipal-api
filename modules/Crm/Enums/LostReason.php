@@ -10,5 +10,7 @@ enum LostReason: string
     case NotAFit = 'not_a_fit';
     case Timing = 'timing';
     case Cancelled = 'cancelled';
+    /** Imported from the legacy tracker without a reason. */
+    case NotRecorded = 'not_recorded';
     case Other = 'other';
 }
