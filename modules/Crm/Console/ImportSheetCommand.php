@@ -350,7 +350,7 @@ class ImportSheetCommand extends Command
     {
         $name = $this->text($name);
 
-        return $name && ! array_key_exists($this->key($name), $this->owners) ? "BD (sheet): {$name}" : null;
+        return $name && ! array_key_exists($this->key($name), $this->owners) ? "المسؤول: {$name}" : null;
     }
 
     private function text(mixed $value): ?string

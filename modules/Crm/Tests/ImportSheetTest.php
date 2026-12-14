@@ -73,7 +73,7 @@ class ImportSheetTest extends TestCase
 
         $diana = Lead::where('legacy_ref', 'LED-26-0002')->sole();
         $this->assertNull($diana->owner_id);
-        $this->assertStringContainsString('BD (sheet): Diana', $diana->notes);
+        $this->assertStringContainsString('المسؤول: Diana', $diana->notes);
         $this->assertSame('2026-11-09', $diana->created_at->toDateString());
 
         $activity = LeadActivity::sole();
