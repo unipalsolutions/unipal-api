@@ -28,6 +28,20 @@ class SheetFeaturesTest extends TestCase
             ->assertJsonPath('data.ageing_status', 'active');
     }
 
+    public function test_a_bd_lists_their_own_due_follow_ups_soonest_first(): void
+    {
+        $user = $this->actingAsMember('tax', CompanyRole::Member);
+        Lead::factory()->create(['owner_id' => $user->id, 'next_follow_up_on' => today()->subDay(), 'contact_name' => 'Late']);
+        Lead::factory()->create(['owner_id' => $user->id, 'next_follow_up_on' => today()->subDays(5), 'contact_name' => 'Later']);
+        Lead::factory()->create(['owner_id' => $user->id, 'next_follow_up_on' => today()->subDay(), 'stage' => 'lost', 'lost_reason' => 'price']);
+        Lead::factory()->create(['next_follow_up_on' => today()->subDay()]);
+
+        $this->getJson('/v1/companies/tax/leads?owner_id=me&follow_up_due=1&sort=follow_up')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.contact_name', 'Later');
+    }
+
     public function test_ghosted_and_excluded_leads_are_not_open(): void
     {
         $this->actingAsMember('tax', CompanyRole::Manager);

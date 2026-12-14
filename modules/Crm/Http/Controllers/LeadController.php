@@ -23,7 +23,12 @@ class LeadController
             'owner_id' => ['nullable', 'string'],
             'search' => ['nullable', 'string', 'max:100'],
             'follow_up_due' => ['nullable', 'boolean'],
+            'sort' => ['nullable', Rule::in(['latest', 'follow_up'])],
         ]);
+        // `me` lets the hub and the app ask for the signed-in BD's own leads.
+        if (($filters['owner_id'] ?? null) === 'me') {
+            $filters['owner_id'] = $request->user()->id;
+        }
 
         $leads = $company->leads()
             ->with(['owner', 'company'])
@@ -34,8 +39,14 @@ class LeadController
                 ->orWhereLike('organization_name', "%{$term}%")
                 ->orWhereLike('email', "%{$term}%")
                 ->orWhereLike('phone', "%{$term}%")))
-            ->when($request->boolean('follow_up_due'), fn ($q) => $q->whereDate('next_follow_up_on', '<=', today()))
-            ->latest()
+            ->when($request->boolean('follow_up_due'), fn ($q) => $q
+                ->whereDate('next_follow_up_on', '<=', today())
+                ->whereIn('stage', LeadStage::openValues()))
+            ->when(
+                ($filters['sort'] ?? 'latest') === 'follow_up',
+                fn ($q) => $q->orderByRaw('next_follow_up_on is null')->orderBy('next_follow_up_on'),
+                fn ($q) => $q->latest(),
+            )
             ->paginate(50);
 
         return LeadResource::collection($leads);
